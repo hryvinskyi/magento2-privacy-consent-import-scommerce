@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Hryvinskyi\PrivacyConsentImportScommerce\Model\Store\DefaultStoreOfWebsiteInterface"
+                type="Hryvinskyi\PrivacyConsentImportScommerce\Model\Store\DefaultStoreOfWebsite"/>
+
+    <!-- How the old module named each form, and the form its records are imported under. A source not listed here
+         is reported and skipped. -->
+    <type name="Hryvinskyi\PrivacyConsentImportScommerce\Model\RecordConverter">
+        <arguments>
+            <argument name="formCodes" xsi:type="array">
+                <item name="Contact Us" xsi:type="string">contact</item>
+                <item name="Newsletter" xsi:type="string">newsletter</item>
+                <item name="Order" xsi:type="string">checkout</item>
+                <item name="Registration" xsi:type="string">registration</item>
+            </argument>
+            <!-- Sources whose rows claim a consent without proof that a box was shown: the old module wrote an order
+                 row for every order while its checkout showed no checkbox. -->
+            <argument name="unverifiedSources" xsi:type="array">
+                <item name="Order" xsi:type="boolean">true</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <type name="Hryvinskyi\PrivacyConsentImportScommerce\Model\JournalImport">
+        <arguments>
+            <argument name="batchSize" xsi:type="number">1000</argument>
+        </arguments>
+    </type>
+
+    <!-- Every console run builds every listed command, so the import sits behind a proxy and is built only when
+         this command runs. -->
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="hryvinskyi_privacy_consent_import_scommerce" xsi:type="object">Hryvinskyi\PrivacyConsentImportScommerce\Console\Command\ImportCommand</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\PrivacyConsentImportScommerce\Console\Command\ImportCommand">
+        <arguments>
+            <argument name="import" xsi:type="object">Hryvinskyi\PrivacyConsentImportScommerce\Model\JournalImport\Proxy</argument>
+        </arguments>
+    </type>
+</config>
