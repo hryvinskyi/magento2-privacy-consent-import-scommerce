@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<!-- The journal this module imports, declared as the Scommerce GDPR module declares it. While this module is enabled
+     the table outlives that module: once no enabled module declares a table, setup:upgrade drops it, so disabling the
+     old module before the import would otherwise delete the journal it is about to read. -->
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="scommerce_gdpr_consent" resource="default" engine="innodb" comment="Scommerce Gdpr Consent">
+        <column xsi:type="int" name="consent_id" padding="10" unsigned="true" nullable="false" identity="true"
+                comment="Consent ID"/>
+        <column xsi:type="int" name="customer_id" padding="10" unsigned="true" nullable="true" identity="false"
+                comment="Customer ID"/>
+        <column xsi:type="smallint" name="website_id" padding="5" unsigned="true" nullable="false" identity="false"
+                comment="Website ID"/>
+        <column xsi:type="varchar" name="guest_email" nullable="false" length="50" comment="Guest Email"/>
+        <column xsi:type="varchar" name="source" nullable="false" length="255" comment="Source"/>
+        <column xsi:type="varchar" name="remote_ip" nullable="false" length="50" comment="Remote Ip"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP"
+                comment="Creation Time"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false" default="CURRENT_TIMESTAMP"
+                comment="Modification Time"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="consent_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="SCOMMERCE_GDPR_CONSENT_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID"
+                    table="scommerce_gdpr_consent" column="customer_id" referenceTable="customer_entity"
+                    referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="SCOMMERCE_GDPR_CONSENT_WEBSITE_ID_STORE_WEBSITE_WEBSITE_ID"
+                    table="scommerce_gdpr_consent" column="website_id" referenceTable="store_website"
+                    referenceColumn="website_id" onDelete="CASCADE"/>
+        <index referenceId="SCOMMERCE_GDPR_CONSENT_CUSTOMER_ID" indexType="btree">
+            <column name="customer_id"/>
+        </index>
+        <index referenceId="SCOMMERCE_GDPR_CONSENT_WEBSITE_ID" indexType="btree">
+            <column name="website_id"/>
+        </index>
+        <index referenceId="SCOMMERCE_GDPR_CONSENT_GUEST_EMAIL" indexType="btree">
+            <column name="guest_email"/>
+        </index>
+        <index referenceId="SCOMMERCE_GDPR_CONSENT_REMOTE_IP" indexType="btree">
+            <column name="remote_ip"/>
+        </index>
+        <index referenceId="SCOMMERCE_GDPR_CONSENT_CREATED_AT" indexType="btree">
+            <column name="created_at"/>
+        </index>
+        <index referenceId="SCOMMERCE_GDPR_CONSENT_UPDATED_AT" indexType="btree">
+            <column name="updated_at"/>
+        </index>
+    </table>
+</schema>

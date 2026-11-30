@@ -2,7 +2,7 @@
     "name": "hryvinskyi/magento2-privacy-consent-import-scommerce",
     "description": "One-time import of the Scommerce GDPR consent journal into the privacy consent journal.",
     "type": "magento2-module",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "license": "MIT",
     "authors": [
         {

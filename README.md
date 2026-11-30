@@ -22,6 +22,7 @@ A console command that copies the journal of the Scommerce GDPR consent module (
 - **Names no consent.** An imported record has no consent id and no version, and its consent code is its form code. The journal says `imported` in the version column.
 - **Where the imported rows show.** They appear in the admin's journal listing, in the **Consents** tab of the customer page and in a data export of the subject. They do not appear on the customer's own consents page, because that page lists consents and an imported row names none.
 - **Re-runnable.** Each row is keyed by its source `scommerce` and the old row's `consent_id`. The journal refuses to hold one key twice, and the import reads the keys already present before it writes, so a second run adds only the rows added to the old table in between. Any other write error fails the run with its message instead of being counted as "already imported".
+- **The old module can be switched off first.** Once no enabled module declares a table, `setup:upgrade` drops it. This package declares the old journal table, so disabling the Scommerce module, before or after the import, leaves the journal in place for as long as this package is enabled.
 - **A dry run changes nothing.** `--dry-run` counts what a real run would add, for each source.
 
 ## Requirements
@@ -30,7 +31,7 @@ A console command that copies the journal of the Scommerce GDPR consent module (
 - PHP 8.1 to 8.5.
 - `hryvinskyi/magento2-privacy-consent-api` ^1.0 and `hryvinskyi/magento2-privacy-consent` ^1.0.
 - The platform's Store and Customer modules.
-- The table `scommerce_gdpr_consent`. When it does not exist, the command says so and succeeds without changing anything.
+- Nothing of the old module: this package declares the table `scommerce_gdpr_consent` with the old module's columns, keys and indexes. A store that still has the old journal keeps it, and one that never had it gets an empty table.
 
 ## Installation
 
@@ -77,7 +78,7 @@ Back up the database first. The real run adds rows to the journal, and the journ
 
 The output holds counts and source names only, never an e-mail address or a client address. The command reads the old table in batches of 1000 rows, so memory does not grow with the table.
 
-If the old table does not exist, the command prints `The table scommerce_gdpr_consent does not exist. Nothing to import.` and exits with success.
+If the old table was dropped by hand, the command prints `The table scommerce_gdpr_consent does not exist. Nothing to import.` and exits with success.
 
 ## Limits
 
@@ -86,11 +87,11 @@ If the old table does not exist, the command prints `The table scommerce_gdpr_co
 - A record imported with the address mode `anonymised` cannot be restored to a full address later: the original is not kept.
 - The old table's date is a timestamp the database server reads in UTC, and the journal keeps it in UTC.
 - Website 0 (the admin) maps to whatever its group names; the old module wrote such a row only from the admin.
-- Removing the package does not remove the imported rows.
+- Removing the package does not remove the imported rows. It does drop the old journal table when no other enabled module declares it (below).
 
 ## After the import
 
-The package can be removed. The rows stay.
+The package can be removed. The imported rows stay. The old table `scommerce_gdpr_consent` is dropped by the `setup:upgrade` below unless the Scommerce module is still enabled; back the table up first if it must be kept.
 
 ```bash
 bin/magento module:disable Hryvinskyi_PrivacyConsentImportScommerce
@@ -107,7 +108,7 @@ bin/magento cache:flush
 | Preference | `…\Model\Store\DefaultStoreOfWebsiteInterface` → `…\Model\Store\DefaultStoreOfWebsite`. |
 | Arguments | `Model\RecordConverter`: `formCodes`, `unverifiedSources`. `Model\JournalImport`: `batchSize` (1000). |
 
-The package registers no table, route, ACL resource, event or layout.
+The package declares one table, `scommerce_gdpr_consent` (the old journal, as the old module declares it). It registers no route, ACL resource, event or layout.
 
 ## Extension points
 

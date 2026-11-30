@@ -1,0 +1,27 @@
+{
+    "scommerce_gdpr_consent": {
+        "column": {
+            "consent_id": true,
+            "customer_id": true,
+            "website_id": true,
+            "guest_email": true,
+            "source": true,
+            "remote_ip": true,
+            "created_at": true,
+            "updated_at": true
+        },
+        "index": {
+            "SCOMMERCE_GDPR_CONSENT_CUSTOMER_ID": true,
+            "SCOMMERCE_GDPR_CONSENT_WEBSITE_ID": true,
+            "SCOMMERCE_GDPR_CONSENT_GUEST_EMAIL": true,
+            "SCOMMERCE_GDPR_CONSENT_REMOTE_IP": true,
+            "SCOMMERCE_GDPR_CONSENT_CREATED_AT": true,
+            "SCOMMERCE_GDPR_CONSENT_UPDATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SCOMMERCE_GDPR_CONSENT_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID": true,
+            "SCOMMERCE_GDPR_CONSENT_WEBSITE_ID_STORE_WEBSITE_WEBSITE_ID": true
+        }
+    }
+}

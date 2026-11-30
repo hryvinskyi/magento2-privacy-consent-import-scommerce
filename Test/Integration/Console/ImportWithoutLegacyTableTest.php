@@ -15,9 +15,30 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The import on a database that holds no old Scommerce consent journal
+ *
+ * The table this module declares is moved aside before the class runs and put back after it, outside the
+ * transaction each test runs in, because DDL commits.
  */
 class ImportWithoutLegacyTableTest extends TestCase
 {
+    /**
+     * @return void
+     */
+    public static function setUpBeforeClass(): void
+    {
+        parent::setUpBeforeClass();
+        LegacyJournal::hide();
+    }
+
+    /**
+     * @return void
+     */
+    public static function tearDownAfterClass(): void
+    {
+        LegacyJournal::restore();
+        parent::tearDownAfterClass();
+    }
+
     /**
      * The command says the table is missing and succeeds, rather than failing on the missing table
      *

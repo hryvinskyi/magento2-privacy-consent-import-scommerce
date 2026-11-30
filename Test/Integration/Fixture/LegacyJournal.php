@@ -20,7 +20,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
- * The old Scommerce consent journal table with its real columns, the import command as the console finds it, and
+ * The old Scommerce consent journal table this module declares, the import command as the console finds it, and
  * the records the import wrote, read through the journal's published repository
  */
 class LegacyJournal
@@ -36,39 +36,29 @@ class LegacyJournal
     public const COMMAND = 'privacy-consent:import:scommerce';
 
     /**
-     * Columns of the old journal table, as its module declares them (without its foreign keys, so a row can name a
-     * website that no longer exists)
+     * Name the old journal table is moved to while a test needs the database without it
      */
-    private const COLUMNS = 'consent_id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-        customer_id INT UNSIGNED NULL, website_id SMALLINT UNSIGNED NOT NULL, guest_email VARCHAR(50) NOT NULL,
-        source VARCHAR(255) NOT NULL, remote_ip VARCHAR(50) NOT NULL,
-        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP';
+    private const HIDDEN_TABLE = 'scommerce_gdpr_consent_hidden';
 
     /**
-     * Create the old journal table; call outside the test's transaction, since DDL commits
+     * Take the old journal table out of the database, keeping it as this module declared it; call outside the
+     * test's transaction, since DDL commits
      *
      * @return void
      */
-    public static function create(): void
+    public static function hide(): void
     {
-        $connection = self::connection();
-        $connection->dropTable(self::table());
-        $connection->query(sprintf(
-            'CREATE TABLE %s (%s) ENGINE=InnoDB',
-            $connection->quoteIdentifier(self::table()),
-            self::COLUMNS
-        ));
+        self::connection()->renameTable(self::table(), self::tableName(self::HIDDEN_TABLE));
     }
 
     /**
-     * Drop the old journal table, through the adapter, which then forgets that it existed
+     * Put back the table hide() took out
      *
      * @return void
      */
-    public static function drop(): void
+    public static function restore(): void
     {
-        self::connection()->dropTable(self::table());
+        self::connection()->renameTable(self::tableName(self::HIDDEN_TABLE), self::table());
     }
 
     /**
@@ -102,7 +92,10 @@ class LegacyJournal
         string $remoteIp = '203.0.113.77',
         string $createdAt = '2023-04-05 06:07:08'
     ): void {
-        self::connection()->insert(self::table(), [
+        $connection = self::connection();
+        // A row may name a website that no longer exists, as rows written before a key was added can
+        $connection->query('SET FOREIGN_KEY_CHECKS = 0');
+        $connection->insert(self::table(), [
             'consent_id' => $consentId,
             'customer_id' => $customerId,
             'website_id' => $websiteId,
@@ -111,6 +104,7 @@ class LegacyJournal
             'remote_ip' => $remoteIp,
             'created_at' => $createdAt,
         ]);
+        $connection->query('SET FOREIGN_KEY_CHECKS = 1');
     }
 
     /**

@@ -25,29 +25,10 @@ use PHPUnit\Framework\TestCase;
  * The import of the old Scommerce consent journal, run as the console runs it, on a database that holds the old
  * journal table
  *
- * The table is created with its real columns before the class runs and dropped after it, outside the transaction
- * each test runs in, because DDL commits.
+ * The table is the one this module declares; the rows each test writes into it go with the test's transaction.
  */
 class ImportCommandTest extends TestCase
 {
-    /**
-     * @return void
-     */
-    public static function setUpBeforeClass(): void
-    {
-        parent::setUpBeforeClass();
-        LegacyJournal::create();
-    }
-
-    /**
-     * @return void
-     */
-    public static function tearDownAfterClass(): void
-    {
-        LegacyJournal::drop();
-        parent::tearDownAfterClass();
-    }
-
     /**
      * Each row of a known source becomes one record of its form: given, in its website's default store view (none
      * for a website that is gone), at its stored moment, with its address anonymised under the default address
